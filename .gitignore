@@ -1,0 +1,9 @@
+# Local data, keys and databases never go public
+Outils/Workshop/data/
+.keys/
+Sources/
+node_modules/
+*.db
+*.db-shm
+*.db-wal
+taches-export.json
