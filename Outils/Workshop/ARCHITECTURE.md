@@ -1,117 +1,123 @@
-# Workshop : architecture
+# Workshop: architecture
 
-Le Workshop est le programme du Grok Engine : une base de tâches, un classeur de règles, une interface web (l'Accueil et
-sa scène) et des outils. Il ne garde aucune donnée dans son dossier : tout ce qui est propre à une installation vit dans le
-dépôt, à côté. Ce document décrit l'état réel du programme.
+The Workshop is the program of the Grok Engine: a task database, a binder of rules, a web interface (the Home page and
+its scene) and a set of tools. It keeps no data in its own folder: everything that belongs to one installation lives in the
+repository, next to it. This document describes the real state of the program.
 
-## 1. Les morceaux
+## 1. The pieces
 
 ```
 Outils/Workshop/
-  accueil/        l'Accueil : serveur web (port 48000), la scène, le Babillard, l'observateur, la garde
-  noyau/          la bibliothèque : taches.js, classeur.js, etats.js, genie.js, chemins.js, validations, vérifications
-  noyau/public/   workshop.js : le kit commun des pages (fenêtres, maintien 2 s, dictée, loupe-dossier)
-  noyau/langue/   les dictionnaires de l'interface (fr.json, en.json)
-  TriCatalogue/   le Catalogue (seul outil qui garde un port à lui, 47831, relayé par l'Accueil)
-  PerfectMotion/  SoulForge/  CrazyThreads/  VoiceForge/  Jukebox/   les outils, montés en modules
-  icones/         les icônes des outils
+  accueil/        the Home page: web server (port 48000), the scene, the Bulletin Board, the observer, the guard
+  noyau/          the library: taches.js, classeur.js, etats.js, genie.js, chemins.js, validations, checks
+  noyau/public/   workshop.js: the pages' shared kit (windows, 2-second hold, dictation, folder magnifier)
+  noyau/langue/   the interface dictionaries (fr.json, en.json)
+  TriCatalogue/   the Catalogue (the only tool with a port of its own, 47831, relayed by the Home page)
+  PerfectMotion/  SoulForge/  CrazyThreads/  VoiceForge/  Jukebox/   the tools, mounted as modules
+  icones/         the tool icons
 ```
 
-Les outils sont dans `Outils/Workshop/<outil>`. Chacun est un **module** monté dans le serveur de l'Accueil sous
-`/m/<id>/` (Perfect Motion, SoulForge, Crazy Threads, Voice Forge, Jukebox) et reste lançable seul pour un test.
+The tools live in `Outils/Workshop/<tool>`. Each one is a **module** mounted in the Home page's server under
+`/m/<id>/` (Perfect Motion, SoulForge, Crazy Threads, Voice Forge, Jukebox) and can still be launched alone for a test.
 
-## 2. La configuration d'une installation
+## 2. Configuring an installation
 
-Le programme est neutre : il ne contient aucun chemin, aucun nom de bot et aucune règle propre à une installation.
-La configuration de Steve vit dans `Sources/Base/` (hors git) :
+The program is neutral: it contains no path, no bot name and no rule that belongs to one installation.
+The owner's configuration lives in `Sources/Base/` (outside git):
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `Sources/Base/workshop.json` | les chemins (données, classeur, projets, catalogue, scène), le port, et les réglages : `responsablePaliers`, `bots_texte` |
-| `Sources/Base/verif-public.json` | les termes de lieux, de langues et de noms que `verif-public.js` cherche dans un texte public |
-| `Sources/Base/postes.js` | la disposition de la scène et des postes (les 12 bots de Steve) |
+| `Sources/Base/workshop.json` | the paths (data, binder, projects, catalogue, scene), the port, and the settings: `responsablePaliers`, `bots_texte`, and optionally `fuseau` (time zone) |
+| `Sources/Base/verif-public.json` | the place, language and name terms that `verif-public.js` looks for in a public text |
+| `Sources/Base/postes.js` | the layout of the scene and its stations (the owner's 12 bots) |
 
-`noyau/chemins.js` est le seul endroit qui sait où sont le programme, le dépôt et les données. Il lit la config
-(`WORKSHOP_CONFIG` pour les essais, sinon `Sources/Base/workshop.json`). Ses fonctions `reglage(nom, defaut)` et
-`fichierReglage(nom, defaut)` lisent un réglage : la clé de `workshop.json`, sinon `<dossier de la config>/<nom>.json`,
-sinon le **défaut neutre du programme** (une liste vide, un rôle générique). `accueil/postes-fichier.js` choisit la
-disposition : `WORKSHOP_POSTES`, sinon celle de l'installation (`Sources/Base/postes.js`), sinon la neutre
-(`accueil/postes.js`, des rôles, aucun nom de bot).
+`noyau/chemins.js` is the only place that knows where the program, the repository and the data are. It reads the config
+(`WORKSHOP_CONFIG` for tests, otherwise `Sources/Base/workshop.json`). Its functions `reglage(nom, defaut)` and
+`fichierReglage(nom, defaut)` read a setting: the key in `workshop.json`, otherwise `<config folder>/<name>.json`,
+otherwise the **program's neutral default** (an empty list, a generic role). `accueil/postes-fichier.js` chooses the
+layout: `WORKSHOP_POSTES`, otherwise the installation's own (`Sources/Base/postes.js`), otherwise the neutral one
+(`accueil/postes.js`, roles only, no bot names).
 
-Sans config, le Workshop démarre quand même : données neuves dans `Outils/Workshop/data`, disposition neutre.
+Without a config, the Workshop still starts: fresh data in `Outils/Workshop/data`, neutral layout.
 
-## 3. Les données
+**Time zone.** Dates written by the server (task log, validations, wish list) are ISO 8601 with the real UTC offset.
+`noyau/heure.js` is the single place that picks the time zone: the `WORKSHOP_TIMEZONE` environment variable, otherwise the
+`fuseau` key of `workshop.json` (an IANA name such as `Europe/London`), otherwise the machine's own time zone. Pages shown in
+the browser use the browser's time zone.
 
-Deux bases SQLite, une source par fait :
+## 3. The data
 
-- **`taches.db`** : tout ce qui est à faire. Tables : `taches`, `historique`, `questions`, `validations`, `passes`,
-  `bots` (le registre des bots et de leurs rôles), `projects`, `contacts`, `rythme`, `pokes_steve`, `comptes_rendus`.
-- **`classeur.db`** : tout ce qui est su et rangé. Règles, décisions, personnages, compositions, documents, ressources.
+Two SQLite databases, one source per fact:
 
-Les fichiers (modèles, textures, sons, animations) restent sur le disque, dans les catalogues ; les bases n'en gardent que
-les chemins. Un fichier JSON à côté d'une base n'est qu'un **export** réécrit par le noyau.
+- **`taches.db`**: everything that is to be done. Tables: `taches`, `historique`, `questions`, `validations`, `passes`,
+  `bots` (the registry of bots and their roles), `projects`, `contacts`, `rythme`, `pokes_steve`, `comptes_rendus`.
+- **`classeur.db`**: everything that is known and filed. Rules, decisions, characters, compositions, documents, resources.
 
-**Adresses des tâches** : une tâche porte un palier (`charge`, `specialiste`, `ouvrier`) ou un rôle unique
-(`charge:<projet>`, `specialiste:<spécialité>`), jamais un nom de bot. Le chargé d'un projet juge ses tâches finies,
-les assigne et les débloque ; le propriétaire peut tout.
+The files (models, textures, sounds, animations) stay on disk, in the catalogues; the databases only keep their paths. A
+JSON file next to a database is only an **export** rewritten by the core.
 
-## 4. Le serveur et l'interface
+**Task addresses**: a task carries a tier (`charge`, `specialiste`, `ouvrier`) or a unique role
+(`charge:<project>`, `specialiste:<specialty>`), never a bot's name. The lead of a project judges its tasks done,
+assigns them and unblocks them; the owner can do anything.
 
-- **Un serveur**, celui de l'Accueil, sur le port 48000 (`WORKSHOP_PORT`, sinon 48000). Il sert la page, l'API et le flux
-  en direct (SSE), et monte les modules des outils.
-- **La garde** (`accueil/garde-accueil.ps1`, tâche planifiée « Workshop - Accueil ») relance le serveur s'il tombe.
-- **La scène** montre les postes et les bots de la disposition chargée ; les noms et rôles des bots viennent de la table
-  `bots` (`accueil/noms-bots.js`).
-- **Le Babillard** (widget de la scène) montre ce qui attend le propriétaire : questions ouvertes, validations, tâches
-  bloquées.
-- **Langue** : l'interface suit la langue du navigateur (`fr` et `en` disponibles), par `data-i18n` et les dictionnaires.
+## 4. The server and the interface
 
-## 5. Genie et les passes
+- **One server**, the Home page's, on port 48000 (`WORKSHOP_PORT`, otherwise 48000). It serves the page, the API and the live
+  stream (SSE), and mounts the tool modules.
+- **The guard** (`accueil/garde-accueil.ps1`, the scheduled task "Workshop - Accueil") restarts the server if it goes down.
+- **The scene** shows the stations and the bots of the loaded layout; the bots' names and roles come from the `bots`
+  table (`accueil/noms-bots.js`).
+- **The Bulletin Board** (a widget of the scene) shows what is waiting for the owner: open questions, validations, blocked
+  tasks.
+- **Language**: the interface follows the browser's language (`fr` and `en` are available), through `data-i18n` and the dictionaries.
 
-Genie (`noyau/genie.js`) décide qui travaille : il donne les tâches selon leur adresse (rôle ou palier) et leur priorité.
-Prendre une tâche ouvre une **passe** (table `passes`) ; finir, libérer ou bloquer la ferment ; une passe sans nouvelles
-rend sa tâche. Un lanceur ne part qu'avec l'id d'une passe vivante.
+## 5. Genie and passes
 
-## 6. Les vérifications
+Genie (`noyau/genie.js`) decides who works: it hands out tasks according to their address (role or tier) and their priority.
+Taking a task opens a **pass** (table `passes`); finishing, releasing or blocking it closes the pass; a pass with no news
+gives its task back. A launcher only starts with the id of a living pass.
 
-- `noyau/verif-gardes.js` : avant un commit, refuse une clé ou un jeton, et protège certains chemins (Wiki_*, langue, TriCatalogue,
-  Mecanismes, règles).
-- `noyau/verif-public.js` : lint d'un texte public (montants, offres, clés ; lieux et noms selon la config de l'installation).
-- `noyau/verif-commit.js`, `verif-licences.js`, `verif-profils.js`, `verif-renvois.js` : contrôles ciblés.
+## 6. The checks
 
-## 7. Tester
+- `noyau/verif-gardes.js`: before a commit, refuses a key or a token, and protects certain paths (Wiki_*, language, TriCatalogue,
+  Mecanismes, rules).
+- `noyau/verif-public.js`: lint for a public text (amounts, offers, keys; places and names according to the installation's config).
+- `noyau/verif-commit.js`, `verif-licences.js`, `verif-profils.js`, `verif-renvois.js`: targeted checks.
 
-Un fichier de test ciblé, avec node, depuis la racine du dépôt : `node Outils/Workshop/noyau/test-<sujet>.js`.
-Les tests utilisent une base temporaire et un dépôt d'essai (`GROK_TACHES_DB`, `GROK_DONNEES`, `WORKSHOP_CONFIG`) ;
-ils ne lisent ni n'écrivent les données de l'installation.
+## 7. Testing
 
-## 8. Principes d'interface
+`node Outils/Workshop/noyau/lancer-tests.js` runs every test. A single targeted test file, with node, from the root of the
+repository: `node Outils/Workshop/noyau/test-<subject>.js`.
+Tests use a temporary database and a trial repository (`GROK_TACHES_DB`, `GROK_DONNEES`, `WORKSHOP_CONFIG`); they neither
+read nor write the installation's data.
 
-1. **Rien ne s'efface.** Éliminer = Corbeille, en maintenant le bouton 2 secondes. « Je n'aime pas » = à corriger avec une note. Toute action a un annuler.
-2. **Garder = une fenêtre de confirmation** : destination, catégorie suggérée, copie ou déplacement.
-3. **Les choix sont mémorisés** d'une fois à l'autre.
-4. **Suggestions = pastilles cliquables** ; rien n'est effacé.
-5. **Enregistrer = terminé.**
-6. **Choisir ses dossiers** avec une loupe ou un 📁 dans le champ.
-7. **Ne montrer que ce que l'outil sait gérer.**
-8. **Dictée partout** : Ctrl + Espace.
-9. **Chaque fiche porte** nom, tags, contextes, stats, historique, notes, demandes de finition.
-10. **Finitions** : le clic enregistre une demande (`noyau/finitions.js`).
-11. **Mise en page** alignée, sans défilement horizontal.
-12. **Un serveur plus vieux que la page** dit de relancer l'outil, jamais « Erreur 404 ».
-13. **Identité** : chaque outil a son icône (`icones/`).
-14. **Vérifier à l'écran.**
+## 8. Interface principles
 
-## 9. Le contrat des bots
+1. **Nothing is erased.** Eliminating = Recycle Bin, by holding the button for 2 seconds. "I don't like it" = to fix, with a note. Every action has an undo.
+2. **Keeping = a confirmation window**: destination, suggested category, copy or move.
+3. **Choices are remembered** from one time to the next.
+4. **Suggestions = clickable chips**; nothing is erased.
+5. **Saving = done.**
+6. **Pick your folders** with a magnifier or a 📁 in the field.
+7. **Only show what the tool knows how to handle.**
+8. **Dictation everywhere**: Ctrl + Space.
+9. **Every card carries** a name, tags, contexts, stats, history, notes, finishing requests.
+10. **Finishing touches**: the click records a request (`noyau/finitions.js`).
+11. **Layout** aligned, with no horizontal scrolling.
+12. **A server older than the page** says to restart the tool, never "Error 404".
+13. **Identity**: every tool has its own icon (`icones/`).
+14. **Check on screen.**
 
-1. **Une seule liste de travail** : `taches.db`, par `taches.js`.
-2. **Un seul classeur** : `classeur.db`, par `classeur.js`.
-3. **Une seule arborescence** : un asset va à sa place dans le catalogue existant.
-4. **Une tâche à la fois, donnée par Genie**, avec une passe vivante.
-5. **Une question au propriétaire = une question dans la base**, jamais seulement un message.
+## 9. The bots' contract
+
+1. **One single work list**: `taches.db`, through `taches.js`.
+2. **One single binder**: `classeur.db`, through `classeur.js`.
+3. **One single tree**: an asset goes to its place in the existing catalogue.
+4. **One task at a time, given by Genie**, with a living pass.
+5. **A question to the owner = a question in the database**, never only a message.
 
 ## 10. Exportable
 
-Le Workshop s'exporte comme un programme : le noyau, le serveur, la scène et les outils, avec des bases vides. Tout ce qui
-est propre à une installation (chemins, disposition, termes à surveiller, listes de bots) vit dans sa configuration, jamais
-dans le code.
+The Workshop exports as a program: the core, the server, the scene and the tools, with empty databases. Everything that
+belongs to one installation (paths, layout, terms to watch, bot lists) lives in its configuration, never
+in the code.
