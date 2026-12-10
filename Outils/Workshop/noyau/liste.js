@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const N = require('./noyau.js');
+const { isoLocal } = require('./heure.js'); // ISO 8601 à l'heure locale (fuseau : voir heure.js)
 const K = require('./cle-wishlist.js'); // id propre : P1.2a, W-123, CAM-32, CAPY-18 (même formule que l'Accueil)
 
 const ET = require('./etats.js'), TB = ET.TACHE_COMMANDE; // vue de bot.js des états de la base (en-cours, bloque, fini)
@@ -159,15 +160,6 @@ function autorisations() {
     return { ok: true, erreur: '', autorisations: L };
   } catch (e) { return { ok: false, erreur: e.message, autorisations: [] }; }
 }
-function isoToronto(d) { // ISO 8601 avec le décalage réel de America/Toronto
-  const p = {};
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-    .formatToParts(d).forEach(x => { p[x.type] = x.value; });
-  const loc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
-  const min = Math.round((loc - Math.floor(d.getTime() / 1000) * 1000) / 60000), a = Math.abs(min);
-  return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute + ':' + p.second +
-    (min < 0 ? '-' : '+') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
-}
 // « Autoriser » : la base (feu vert + note sur la tâche du bot). paliers.json inchangé.
 function autoriserPalier(id) {
   id = txt(id, 20);
@@ -175,7 +167,7 @@ function autoriserPalier(id) {
   const p = (Array.isArray(o.paliers) ? o.paliers : []).find(x => x.id === id);
   if (!p) throw Object.assign(new Error('palier introuvable'), { statut: 404 });
   if (p.statut !== 'rouge') throw Object.assign(new Error('palier déjà en cours ou validé (' + p.statut + ')'), { statut: 409 });
-  const entree = { palier: id, le: isoToronto(new Date()), par: 'Steve (Workshop)' };
+  const entree = { palier: id, le: isoLocal(new Date()), par: 'Steve (Workshop)' };
   const f = base(T => {
     if (T.feuxVerts({ prefixe: 'palier:' }).some(f => f.sujet === 'palier:' + id)) throw err('palier ' + id + ' déjà autorisé', 409);
     return inscrireAutorisation(T, entree, p);
@@ -220,7 +212,7 @@ function repondre(id, reponse) {
   id = txt(id, 40); reponse = txtL(reponse, 2000);
   if (!id || !reponse) throw err('id et réponse requis', 400);
   const r = base(T => T.repondre(id, reponse, 'steve'));
-  const entree = { id: r.id, reponse: r.reponse, le: isoToronto(new Date()), par: 'Steve (Workshop)' };
+  const entree = { id: r.id, reponse: r.reponse, le: isoLocal(new Date()), par: 'Steve (Workshop)' };
   N.journal('atelier', 'reponse', r.id + (r.tache ? ' [' + r.tache + ']' : '') + ' : ' + reponse.replace(/\s+/g, ' ').slice(0, 120));
   return { ok: true, id: r.id, tache: r.tache || null, entree };
 }
@@ -353,7 +345,7 @@ function prendre(id, bot) {
     if (t0.etat === ET.TACHE.EN_COURS && t0.pris_par === bot.toLowerCase()) { deja = true; return t0; } // déjà à lui, en cours
     return T.changer(t0.id, 'prendre', bot, '', { attribuer: true }); // seulement si son adresse (rôle ou palier) le permet
   });
-  const entree = { id, bot, le: deja ? (t.maj || '') : isoToronto(new Date()) };
+  const entree = { id, bot, le: deja ? (t.maj || '') : isoLocal(new Date()) };
   if (deja) return { ok: true, id, entree, deja: true, etat: t.etat };
   N.journal(bot, 'prise', id + ' prise');
   return { ok: true, id, entree, etat: t.etat };

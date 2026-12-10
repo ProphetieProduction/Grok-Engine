@@ -23,6 +23,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { isoLocal } = require('./heure.js'); // ISO 8601 à l'heure locale (fuseau : voir heure.js)
 const N = require('./noyau.js'); // catalogue de la liste de tâches (dossierCatalogue suit GROK_DONNEES)
 
 const ENGINE = require('./chemins.js').ENGINE;
@@ -37,14 +38,6 @@ const MIME = { '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.png': 
 const err = (m, statut) => Object.assign(new Error(m), { statut: statut || 400 });
 const txt = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 
-function isoTo(d) { // ISO 8601 avec le décalage réel de America/Toronto (même calcul que l'Accueil et la liste de tâches)
-  const p = {};
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-    .formatToParts(d).forEach(x => { p[x.type] = x.value; });
-  const loc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
-  const min = Math.round((loc - Math.floor(d.getTime() / 1000) * 1000) / 60000), a = Math.abs(min);
-  return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute + ':' + p.second + (min < 0 ? '-' : '+') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
-}
 
 // ---------- Registre : la base seule (taches.db, table validations) ----------
 // o : gardé pour la compatibilité des appels (ignoré).
@@ -80,7 +73,7 @@ function demander(a, o) {
   if (!cible) throw err('--cible manquante (chemin sous Jeux/ ou dans le catalogue)');
   if (!texte) throw err('--texte manquant (ce que Steve doit voir, ex. « Greta v4 »)');
   if (!resoudreCible(cible)) throw err('cible introuvable : ' + cible, 404);
-  let v; try { v = T().demanderValidation({ bot, souhait, outil, cible, texte, quand: isoTo(new Date()) }); }
+  let v; try { v = T().demanderValidation({ bot, souhait, outil, cible, texte, quand: isoLocal(new Date()) }); }
   catch (e) { throw err(e.statut === 409 ? e.message : 'la base des tâches refuse la demande (rien écrit) : ' + e.message, e.statut === 409 ? 409 : 503); }
   const d = { type: 'demande', id: v.id, quand: v.quand, bot: v.bot, souhait: v.souhait, outil: v.outil, cible: v.cible, texte: v.texte };
   return Object.assign({}, d, { tache: v.tache });
@@ -164,7 +157,7 @@ function geste(a, o, noter) {
   if (!d) throw err('demande ' + (id || '(vide)') + ' introuvable', 404);
   if (d.etat !== ET.VALIDATION.A_VALIDER) throw err('demande ' + id + ' déjà fermée (' + (d.geste ? d.geste.geste + ', ' + d.geste.quand : d.etat) + ')', 409); // l'état, pas la présence d'un geste
   if (a.outil && d.outil !== a.outil) throw err('cette demande se traite dans ' + (OUTILS[d.outil] || d.outil), 409);
-  const quand = isoTo(new Date());
+  const quand = isoLocal(new Date());
   // d'abord la base, en UNE transaction : les effets du geste (versBase) et la fermeture de la demande ; refus = rien écrit nulle part
   let base; try { base = T().enLot(() => { const b = versBase(o, d, g, note); T().fermerValidation(id, Object.assign({ id, quand, geste: g }, note ? { note } : {}, { base: b })); return b; }); }
   catch (e) { throw e.statut === 503 || /la demande reste ouverte/.test(e.message) ? e : err('le geste n\'a pas pu être confirmé dans la base (la demande reste ouverte) : ' + e.message, e.statut === 409 ? 409 : 503); }
@@ -274,4 +267,4 @@ function main() {
 }
 if (require.main === module) main();
 
-module.exports = { OUTILS, GESTES, RESPONSABLES, responsableDe, tacheLiee, projetDe, correctionVersBase, lire, ouvertes, demander, geste, gerer, repondre, articleDe, resoudreCible, vue, isoTo };
+module.exports = { OUTILS, GESTES, RESPONSABLES, responsableDe, tacheLiee, projetDe, correctionVersBase, lire, ouvertes, demander, geste, gerer, repondre, articleDe, resoudreCible, vue, isoLocal };
