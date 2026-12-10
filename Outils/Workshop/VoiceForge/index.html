@@ -75,7 +75,7 @@ audio{width:100%;height:34px;margin:4px 0}
   <label for="nom" data-i18n="voiceforge.nomVoixNom">Voice name (card name)</label><input type="text" id="nom">
   <label for="pers" data-i18n="voiceforge.personnalite">Personality</label><textarea id="pers" style="min-height:60px" placeholder="E.g.: gruff pilot, dry humor" data-i18n-attr="placeholder:voiceforge.piloteBourruHumour"></textarea>
   <div class="gl">
-    <div><label for="accent" data-i18n="voiceforge.accentVoulu">Desired accent</label><input type="text" id="accent" placeholder="E.g.: Quebec French" data-i18n-attr="placeholder:voiceforge.quebecois"></div>
+    <div><label for="accent" data-i18n="voiceforge.accentVoulu">Desired accent</label><input type="text" id="accent" placeholder="E.g.: British English" data-i18n-attr="placeholder:voiceforge.accentEx"></div>
     <div><label for="langue" data-i18n="voiceforge.langueBase">Base language</label><input type="text" id="langue" placeholder="en-US" data-i18n-attr="placeholder:voiceforge.langueBasePh"></div>
   </div>
   <label for="notes" data-i18n="voiceforge.notes">Notes</label><textarea id="notes" style="min-height:50px"></textarea>
@@ -215,7 +215,7 @@ if (!SR) {
   $('avertMicro').textContent = tv('micAvert');
   $('parler').onclick = () => {
     if (rec) { rec.stop(); return; }
-    rec = new SR(); rec.lang = $('langue').value || (Langue.code === 'fr' ? 'fr-CA' : 'en-US'); rec.interimResults = false;
+    rec = new SR(); rec.lang = $('langue').value || (Langue.code === 'fr' ? 'fr-FR' : 'en-US'); rec.interimResults = false;
     rec.onresult = e => { const t = e.results[0][0].transcript; $('msg').value = ''; envoyerMessage(t); };
     rec.onerror = e => toast(tv('reconnaissance', { e: e.error }));
     rec.onend = () => { rec = null; $('parler').textContent = tv('parlerJs'); };

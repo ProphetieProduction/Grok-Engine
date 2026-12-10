@@ -37,7 +37,7 @@ setInterval(() => fetch('/api/ping').catch(() => {}), 5000); fetch('/api/ping').
     if (!cible) { toast(tc('commun.dictee.champ', "Clique d'abord dans le champ où écrire, puis maintiens Ctrl + Espace."), 3500); return; }
     on = true; annule = false; debut = Date.now(); txt = '';
     bulle(tc('commun.dictee.ecoute', "🎙 J'écoute… relâche Ctrl + Espace"), true);
-    rec = new SR(); rec.lang = window.Langue && Langue.code === 'fr' ? 'fr-CA' : 'en-US'; rec.interimResults = true; rec.continuous = true;
+    rec = new SR(); rec.lang = window.Langue && Langue.code === 'fr' ? 'fr-FR' : 'en-US'; rec.interimResults = true; rec.continuous = true;
     rec.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; txt = t; bulle('🎙 ' + t, true); };
     rec.onerror = e => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast(tc('commun.dictee.micro', "Dictée : le micro est refusé. Clique sur le cadenas à gauche de l'adresse, autorise le micro, puis réessaie."), 9000);
@@ -91,7 +91,7 @@ async function enTete(titre) {
 
 // =====================================================================================================
 // KIT D'INTERFACE (additif) : modale, maintenir, pastilles, mémoire, champDossier, panneauStats, annulation.
-// Mode d'emploi et noms exacts : noyau/LISEZMOI.md
+// Mode d'emploi et noms exacts : noyau/README.md
 // =====================================================================================================
 
 // ---- Mémoire des derniers choix (localStorage protégé ; rien ne casse s'il est bloqué) ----

@@ -690,7 +690,7 @@ function debutDictee(){
   dicteCible=(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&!ae.disabled&&ae.type!=='checkbox')?ae:null;
   dicte=true;dicteAnnulee=false;dicteDebut=Date.now();texteDicte='';
   const d=$('dictee');d.textContent=tx('catalogue.dictee.ecoute');d.style.display='block';
-  rec=new SR();rec.lang=Langue.code==='fr'?'fr-CA':'en-US';rec.interimResults=true;rec.continuous=true;
+  rec=new SR();rec.lang=Langue.code==='fr'?'fr-FR':'en-US';rec.interimResults=true;rec.continuous=true;
   rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;texteDicte=t;d.textContent='🎙 '+t};
   rec.onerror=e=>{
     if(e.error==='not-allowed'||e.error==='service-not-allowed')toast(tx('catalogue.dictee.micRefuse'),9000);

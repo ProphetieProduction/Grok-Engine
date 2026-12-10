@@ -8,7 +8,7 @@
   const T = (k, v) => (window.Langue ? window.Langue.t('validation.' + k, v) : 'validation.' + k);
   const FR = () => !!(window.Langue && window.Langue.code === 'fr');
   const NOMS_GESTES = { valider: 'valide', annuler: 'annule', modifier: 'aModifier' };
-  const heure = iso => { try { return new Date(iso).toLocaleString(FR() ? 'fr-CA' : 'en-CA', { timeZone: 'America/Toronto', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; } };
+  const heure = iso => { try { return new Date(iso).toLocaleString(FR() ? 'fr' : 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; } };
   const css = document.createElement('style');
   css.textContent = '#valBarre{position:fixed;inset:0;z-index:9999;background:rgba(20,16,30,.72);display:flex;align-items:center;justify-content:center;font:15px/1.4 system-ui,Segoe UI,sans-serif}' +
     '#valBarre[hidden]{display:none}#valBarre .vb-carte{display:flex;gap:16px;background:#fffaf0;color:#2a2235;border-radius:18px;padding:16px;width:min(1100px,96vw);height:min(720px,92vh);box-shadow:0 10px 40px rgba(0,0,0,.4)}' +
@@ -96,7 +96,7 @@
       bd.onclick = () => {
         if (rec) { rec.stop(); return; }
         try { rec = new SR(); } catch (e) { bd.hidden = true; return; }
-        rec.lang = FR() ? 'fr-CA' : 'en-US'; rec.interimResults = false; rec.continuous = true;
+        rec.lang = FR() ? 'fr-FR' : 'en-US'; rec.interimResults = false; rec.continuous = true;
         const base = ta.value;
         rec.onresult = ev => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; ta.value = (base ? base + ' ' : '') + t.trim(); };
         rec.onend = () => { rec = null; bd.classList.remove('on'); bd.textContent = T('dicter'); };
