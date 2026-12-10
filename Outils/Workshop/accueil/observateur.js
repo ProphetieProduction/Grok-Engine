@@ -1,7 +1,7 @@
 // Observateur pur du Workshop : lit les mêmes fichiers que les bots, ne pilote rien, n'écrit dans AUCUN fichier du repo
 // sauf son propre rapport de conflits (accueil/conflits.json, ou ACCUEIL_CONFLITS). Ne déplace, ne renomme, n'efface jamais rien.
 //  - Registres : fs.watch (dossiers) + ronde de 500 ms sur date/taille ; on ne relit que ce qui a changé (anti-rebond 150 ms).
-//  - Arborescence : papier de référence (voir LISEZMOI) -> règles ; scan complet au démarrage, contrôle incrémental (fs.watch récursif).
+//  - Arborescence : papier de référence (voir README) -> règles ; scan complet au démarrage, contrôle incrémental (fs.watch récursif).
 //  - Conflits : id stable = sha1(type|chemin), sans doublon, résolus d'eux-mêmes quand la condition disparaît.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), vm = require('vm'), { EventEmitter } = require('events');

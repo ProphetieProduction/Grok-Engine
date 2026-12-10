@@ -20,7 +20,7 @@ if (-not (Test-Serveur)) {
   $ok = $false
   for ($i = 0; $i -lt 15; $i++) { Start-Sleep -Seconds 1; if (Test-Serveur) { $ok = $true; break } }
   if (-not $ok) {
-    (New-Object -ComObject WScript.Shell).Popup("Le serveur du Workshop ne repond pas (port 48000). Node.js est-il installe ? Voir LISEZMOI.md.", 0, "Workshop", 48) | Out-Null
+    (New-Object -ComObject WScript.Shell).Popup("Le serveur du Workshop ne repond pas (port 48000). Node.js est-il installe ? Voir README.md.", 0, "Workshop", 48) | Out-Null
     exit 1
   }
 }

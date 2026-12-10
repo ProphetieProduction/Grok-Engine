@@ -21,7 +21,7 @@ Everything lives in `Outils/Workshop/` (the folder names are in the language of 
 | `Jukebox/` | A music library with prompt sheets and a generator behind optional providers. |
 | `PerfectMotion/` | Fix an animation on the model of your choice, without Blender. |
 
-The design is described in [`Outils/Workshop/ARCHITECTURE.md`](Outils/Workshop/ARCHITECTURE.md). The house rules are the ones in the tool README files (`LISEZMOI.md`, in the language of the studio).
+The design is described in [`Outils/Workshop/ARCHITECTURE.md`](Outils/Workshop/ARCHITECTURE.md). The conventions and house rules are in [`Outils/Workshop/README.md`](Outils/Workshop/README.md) and in the README of each tool folder.
 
 ## Run it
 
@@ -38,9 +38,11 @@ Then open http://127.0.0.1:48000. Set `WORKSHOP_PORT` to use another port. With 
 The program contains nothing that belongs to an installation: no names, no layout, no data. Your settings live outside the program, in a folder of your choice, and are never committed.
 
 1. Create a folder for your data, for example `Sources/Base/`, and put a `workshop.json` in it. Point to it with the `WORKSHOP_CONFIG` environment variable, or use that exact path, `Sources/Base/workshop.json`, at the root of the repository.
-2. `workshop.json` can set: `racine`, `donnees`, `classeur`, `projets`, `catalogue`, `cles`, `scene`, `port`, `outils`, `postes`. Relative paths are relative to the repository root.
+2. `workshop.json` can set: `racine`, `donnees`, `classeur`, `projets`, `catalogue`, `cles`, `scene`, `port`, `outils`, `postes`, `fuseau`. Relative paths are relative to the repository root.
 3. Any other setting is read from `<config folder>/<name>.json` when it is not in `workshop.json`, and is empty by default. Examples: `responsablePaliers`, `bots_texte`, `acteurs`, `gardes`, `observateur`, `sectionsParDefaut`, `personnages`, `verif-public`.
 4. A scene layout is a `postes.js` file in the same folder (the neutral one in `accueil/postes.js` is the default). Translations are added on top of the built-in ones with `<config folder>/langue/<code>.json`.
+
+Dates are written in your machine's time zone. To use another one, set the `WORKSHOP_TIMEZONE` environment variable or `fuseau` in `workshop.json` (an IANA name such as `Europe/London`).
 
 Keys and tokens belong in `.keys/` at the root of the repository. That folder is ignored by git.
 

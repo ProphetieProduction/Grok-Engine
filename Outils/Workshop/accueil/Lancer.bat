@@ -12,7 +12,7 @@ set /a N+=1
 curl.exe -s -m 2 http://127.0.0.1:%PORT%/api/ping >nul 2>&1
 if %errorlevel%==0 goto ouvrir
 if %N% LSS 15 goto attendre
-echo Le serveur ne repond pas. Node.js est-il installe ? (Si le port 48000 etait pris, voir LISEZMOI.md.)
+echo Le serveur ne repond pas. Node.js est-il installe ? (Si le port 48000 etait pris, voir README.md.)
 pause
 exit /b 1
 :ouvrir
