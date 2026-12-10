@@ -344,7 +344,7 @@ const BOTS = new Map();
 if (SC) SC.elements.forEach(e => { if (e.bot) BOTS.set(e.id, Object.assign({ poste: null, scene: e }, e.bot, { cle: e.id })); }); // scène : un bot par ligne de postes.js « scene »
 else { P.postes.forEach(p => { if (p.bot) BOTS.set(p.bot.cle, Object.assign({ poste: p }, p.bot)); });
   (P.itinerants || []).forEach(it => BOTS.set(it.cle, Object.assign({ poste: null, itinerant: true }, it))); }
-// Modes de test (documentés dans LISEZMOI) : ?itinerant=actif|balai (montre les bots itinérants sans signal réel),
+// Modes de test (documentés dans README) : ?itinerant=actif|balai (montre les bots itinérants sans signal réel),
 // ?etat=<bot>:<travail|sommeil|attente>[,<bot>:<…>] (force l'état affiché d'un bot ; « tous » = chaque bot).
 const TEST = (() => {
   const q = new URLSearchParams(location.search), etats = {};
@@ -753,7 +753,7 @@ async function chargerArchives(force) {
   $('fichierJournal').textContent = '(' + j.fichier + ')';
   const n = {}; for (const e of j.entrees) if (e.action !== 'annuler' && !e.annulee_par) n[e.action] = (n[e.action] || 0) + 1;
   $('resumeArchives').textContent = ['valider', 'garder', 'plus-tard', 'jeter'].map(a => GESTE_TXT[a] + ' ' + (n[a] || 0)).join(' · ');
-  const quand = s => { try { return new Date(s).toLocaleString(LOC(), { timeZone: 'America/Toronto', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return s; } };
+  const quand = s => { try { return new Date(s).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return s; } };
   $('listeArchives').innerHTML = (j.ok ? '' : '<li>⚠️ ' + esc(j.erreur) + '</li>') + (j.entrees.length ? j.entrees.map(e =>
     '<li class="arch' + (e.annulee_par ? ' annulee' : '') + (e.resolution && /ambigue|introuvable/.test(e.resolution.statut) ? ' ambigue' : '') + (e.action === 'annuler' ? ' annulation' : '') + '"><b>n° ' + e.n + ' · ' + (GESTE_TXT[e.action] || esc(e.action)) + (e.action === 'annuler' ? ' ' + esc(tl('accueil.arch.duN', { n: e.annule })) : '') + '</b> ' +
     (e.id && !/^h[0-9a-f]{10}$/.test(e.id) ? '<span class="id">' + esc(e.id) + '</span> ' : '') + esc(e.titre || '') + '<span class="sec">' + esc(e.section || '') + ' · ' + esc(quand(e.le)) + ' · ' + esc(e.appareil || '') + ' · ' + esc(e.auteur || '') +
@@ -922,7 +922,7 @@ function regleTxt(s, type) {
 const TYPES_CONFLIT = new Proxy({}, { get: (o, k) => (ICONES_CONFLIT[k] ? ICONES_CONFLIT[k] + ' ' + tl('accueil.conflit.' + k) : undefined) });
 function conflitsAffiches() { return conflitsServeur; }
 const niveauDe = c => c.niveau === 'jaune' || c.niveau === 'avertissement' ? c.niveau : 'rouge';
-const heureTo = iso => { try { return new Date(iso).toLocaleString(LOC(), { timeZone: 'America/Toronto', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' (Toronto)'; } catch (e) { return iso; } };
+const heureTo = iso => { try { return new Date(iso).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch (e) { return iso; } };
 // Conflits : plus de pastille en haut ; ils vivent dans la section « Conflits » du Babillard (#mur) et la pastille du liège.
 function rendreConflits() {
   const l = conflitsAffiches();
@@ -939,7 +939,7 @@ async function majBadge() {
   if (referenceEtat && referenceEtat !== infoRefEtat) { infoRefEtat = referenceEtat; try { infoRef = await api('/api/arborescence'); } catch (e) { infoRef = null; } }
   const ok = referenceEtat === 'ok', jaunes = conflitsAffiches().filter(c => c.niveau === 'jaune').length;
   b.classList.toggle('absent', !ok);
-  const quand = infoRef && infoRef.regles && infoRef.regles.prise_le ? new Date(infoRef.regles.prise_le).toLocaleDateString(LOC(), { timeZone: 'America/Toronto', day: 'numeric', month: 'short' }) : '';
+  const quand = infoRef && infoRef.regles && infoRef.regles.prise_le ? new Date(infoRef.regles.prise_le).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }) : '';
   b.innerHTML = ok ? '🗂️ ' + esc(tl('accueil.page.badgeRef')) + ' <span class="long">· ' + esc(infoRef && infoRef.regles && infoRef.regles.nDossiers ? (quand ? tl('accueil.ref.photoDu', { date: quand }) : tl('accueil.ref.photo')) : tl('accueil.ref.papier')) + '</span>'
     : '⚠️ ' + esc(tl(referenceEtat === 'illisible' ? 'accueil.ref.illisible' : referenceEtat ? 'accueil.ref.absente' : 'accueil.ref.attente'));
   b.title = ok ? tl('accueil.ref.okTitre') : tl('accueil.ref.koTitre') + (jaunes ? tl('accueil.ref.voirDetail') : '');
@@ -1124,7 +1124,7 @@ function liJournal(e) {
   return '<li' + (e.annulee_par ? ' class="annule"' : '') + ' title="' + esc((e.titre || '') + ' · ' + (e.appareil || '')) + '">' + esc(GESTE_TXT[e.action] || e.action) + ' · <b>' + esc(e.id || '') + '</b> ' +
     esc(e.titre || '') + ' <small>' + esc(heureCourte(e.le)) + '</small></li>';
 }
-const heureCourte = iso => { try { return new Date(iso).toLocaleString(LOC(), { timeZone: 'America/Toronto', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso || ''; } };
+const heureCourte = iso => { try { return new Date(iso).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso || ''; } };
 function rendreMur() {
   const m = $('mur'); if (!m || m.hidden) return;
   // Réponses en cours de frappe : gardées d'un rendu à l'autre ; on ne redessine pas sous le doigt.

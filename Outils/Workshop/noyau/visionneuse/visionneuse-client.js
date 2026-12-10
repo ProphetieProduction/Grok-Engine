@@ -9,14 +9,14 @@
   const B = racine.VISIONNEUSE_BASE || '';
   // Langue de l'interface (noyau/langue) : clés « visionneuse.* » ; sans langue.js chargé, la clé elle-même (jamais de français en dur).
   const T = (k, v) => (racine.Langue ? racine.Langue.t('visionneuse.' + k, v) : 'visionneuse.' + k);
-  const LOC = () => (racine.Langue && racine.Langue.code === 'fr' ? 'fr-CA' : 'en-CA');
+  const LOC = () => (racine.Langue && racine.Langue.code === 'fr' ? 'fr' : 'en');
   // Modèles riggés UE5 (corps de base, races, personnages du Catalogue) : liste du serveur (/api/visionneuse/modeles), lue une fois par page.
   let MODELES = null;
   function listeModeles() { if (!MODELES) MODELES = json(url('modeles', {})).then(o => o.modeles || []).catch(() => []); return MODELES; }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const url = (action, p) => B + '/api/visionneuse/' + action + '?' + new URLSearchParams(p).toString();
   const taille = n => n == null ? '' : n < 1024 ? n + ' ' + T('octet') : n < 1048576 ? (n / 1024).toFixed(0) + ' ' + T('ko') : (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' ' + T('mo');
-  const quand = iso => { try { return new Date(iso).toLocaleString(LOC(), { timeZone: 'America/Toronto', dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return iso || ''; } };
+  const quand = iso => { try { return new Date(iso).toLocaleString(LOC(), { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return iso || ''; } };
   const ICONES = { dossier: '📁', modele: '🧊', fbx: '🕺', image: '🖼️', son: '🎵', video: '🎬', texte: '📄', zip: '🗜️', autre: '📦' };
   const VISIBLES = new Set(['modele', 'fbx', 'image', 'son', 'video', 'texte']);
   function sorteDe(nom) {

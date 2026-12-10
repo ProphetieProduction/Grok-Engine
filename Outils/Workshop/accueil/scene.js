@@ -156,7 +156,7 @@ function poserBulleScene(cle, texte, question) {
 function heureCompte(iso) {
   const d = new Date(iso);
   if (!Number.isFinite(d.getTime())) return iso || '';
-  return d.toLocaleString(LOC(), { timeZone: 'America/Toronto', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 function trouverCompte(cle) {
   const L = (typeof bureauEtat !== 'undefined' && bureauEtat && bureauEtat.comptesRendus) || [];
@@ -202,7 +202,7 @@ function cliDe(e) { // { outil, depuis, passe } ou null ; clé du serveur = nom 
   const x = l.find(([k]) => noms.includes(nCli(k)));
   return x ? x[1] : null;
 }
-const heureCli = iso => { try { return new Date(iso).toLocaleTimeString(LOC(), { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit' }); } catch (x) { return ''; } };
+const heureCli = iso => { try { return new Date(iso).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }); } catch (x) { return ''; } };
 const texteCli = c => tl('accueil.cli.utilise', { outil: c.outil }) + (c.depuis ? ' ' + tl('accueil.cli.depuis', { heure: heureCli(c.depuis) }) : '') + (c.passe ? ' ' + tl('accueil.cli.passeParen', { passe: c.passe }) : '');
 function majMarqueursCli(bots) {
   for (const e of bots) {

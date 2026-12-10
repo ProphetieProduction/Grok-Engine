@@ -5,7 +5,7 @@
 // Repli : la clé elle-même. lib(cle, texte) : libellé traduit si la clé existe, sinon le texte des données (postes.js). LOC() : locale des dates.
 const tl = (k, v) => (window.Langue ? window.Langue.t(k, v) : k);
 const lib = (k, texte) => { const v = tl(k); return v === k ? (texte === undefined ? k : texte) : v; };
-const LOC = () => (window.Langue && window.Langue.code === 'fr' ? 'fr-CA' : 'en-CA');
+const LOC = () => (window.Langue && window.Langue.code === 'fr' ? 'fr' : 'en');
 const P = window.POSTES;
 // Scène (postes.js « scene », montage 1920 × 1080 de l'installation) : si elle existe, elle remplace le monde de placeholders (scene.js).
 const SC = P.scene && Array.isArray(P.scene.elements) && P.scene.elements.length && Array.isArray(P.scene.toile) ? P.scene : null;
