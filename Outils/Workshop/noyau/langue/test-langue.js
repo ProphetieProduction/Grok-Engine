@@ -69,7 +69,7 @@ cas('serveur.js : défaut en, choix commun écrit / relu, langue inconnue refus�
 const PAGES = ['Outils/Workshop/accueil/index.html', 'Outils/Workshop/CrazyThreads/index.html', 'Outils/Workshop/SoulForge/page.html', 'Outils/Workshop/PerfectMotion/page.html',
   'Outils/Workshop/Jukebox/index.html', 'Outils/Workshop/VoiceForge/index.html', 'Outils/Workshop/TriCatalogue/index.html'];
 const VIDES = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
-const NOMS_PROPRES = /^(Jukebox|Voice Forge|Perfect Motion|SoulForge|Crazy Threads|Prompt|Prompts|Style|Instruments|Volume|Notes|Tags|Stats|OK|Tempo \(BPM\)|Low poly|Wishlist|fr-CA)$/;
+const NOMS_PROPRES = /^(Jukebox|Voice Forge|Perfect Motion|SoulForge|Crazy Threads|Prompt|Prompts|Style|Instruments|Volume|Notes|Tags|Stats|OK|Tempo \(BPM\)|Low poly|Wishlist|fr-FR)$/;
 const lettres = t => /[A-Za-zÀ-ÿ]{2,}/.test(t.replace(/&[a-z]+;|&#\d+;/g, ''));
 function verifierPage(rel) {
   const s = lire(path.join(ENGINE, rel)), fautes = [], utilisees = new Set();
