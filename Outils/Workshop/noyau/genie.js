@@ -10,7 +10,7 @@
 'use strict';
 
 // Seuils calibrés sur la vraie base (copie en lecture, 21 nov. 2026 : 75 enfants « fusionnee » et leurs parents ; voir
-// calibrer-genie.js et LISEZMOI). score >= FUSION : même idée ; QUESTION <= score < FUSION : « même idée que X ? » ; sinon nouvelle.
+// calibrer-genie.js et README). score >= FUSION : même idée ; QUESTION <= score < FUSION : « même idée que X ? » ; sinon nouvelle.
 const SEUILS = Object.freeze({ FUSION: 0.85, COMPLEMENT: 0.60, QUESTION: 0.30, NOUVEAUTE: 0.45, CONTRADICTION: 0.20 });
 const POIDS_COSINUS = 0.75; // le reste : trigrammes de lettres (fautes, pluriels, mots composés)
 // Tâches « vivantes » (ouvertes + finie) : celles où Genie peut fusionner ou noter. Nom gardé (export) ; ce n'est PAS taches.js OUVERTS.
@@ -95,7 +95,7 @@ function gardeFou(a, b) {
   return '';
 }
 
-// ---------- Contradictions (v1 : heuristiques simples, voir LISEZMOI pour les limites) ----------
+// ---------- Contradictions (v1 : heuristiques simples, voir README pour les limites) ----------
 const CONTRAIRES = [['jamais', 'toujours'], ['avec', 'sans'], ['oui', 'non'], ['activer', 'desactiver'], ['active', 'desactive'], ['autoriser', 'interdire'], ['autorise', 'interdit'],
   ['ajouter', 'retirer'], ['ajouter', 'enlever'], ['ajouter', 'supprimer'], ['afficher', 'cacher'], ['visible', 'cache'], ['visible', 'invisible'], ['obligatoire', 'optionnel'],
   ['montrer', 'masquer'], ['garder', 'jeter'], ['allume', 'eteint'], ['ouvert', 'ferme'], ['public', 'prive'], ['manuel', 'automatique'], ['gratuit', 'payant'], ['local', 'distant']];

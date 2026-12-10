@@ -1,4 +1,4 @@
-// Vérifie les renvois des textes pour agents (audit poteto, 4 déc. 2026) : un chemin cité dans un texte (règles, profils, skills, LISEZMOI)
+// Vérifie les renvois des textes pour agents (audit poteto, 4 déc. 2026) : un chemin cité dans un texte (règles, profils, skills, README)
 // doit exister, et un renvoi « ligne du <jour> <mois> » doit pointer une ligne datée de REGLES-GROK-ENGINE.md.
 // Remplace la prose « vérifie que le fichier existe » par un contrôle. Lecture seule : ne modifie rien.
 //   node Outils/Workshop/noyau/verif-renvois.js [--racine <Grok_Engine>] [--json] <fichier.md|dossier> ...

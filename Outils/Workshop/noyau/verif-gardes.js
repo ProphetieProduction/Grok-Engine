@@ -16,15 +16,15 @@
 // Règles (et leurs sources) :
 //   secret    : une ligne ajoutée porte une clé de forme connue (xai-, sk-, msy_, ghp_, github_pat_ + 20 caractères ou plus ; AKIA + 16 ;
 //               un bloc de clé privée), une URL complète de webhook (Discord, Slack) ou une définition de la variable XAI_API_KEY avec une valeur.
-//               Sources : Regles/DECISIONS.md, 16 nov. (clé API seulement dans Grok_Engine\.keys) ; Outils/Workshop/LISEZMOI.md (aucun secret dans les
-//               données, les journaux ou le code) ; noyau/LISEZMOI.md (ne jamais copier une URL de webhook, une clé ou un jeton) ;
+//               Sources : Regles/DECISIONS.md, 16 nov. (clé API seulement dans Grok_Engine\.keys) ; Outils/Workshop/README.md (aucun secret dans les
+//               données, les journaux ou le code) ; noyau/README.md (ne jamais copier une URL de webhook, une clé ou un jeton) ;
 //               Outils/PERFORMANCE-OUTILS.md (ne pas définir XAI_API_KEY : elle facture des crédits API).
 //               Une simple mention du nom, un gabarit (<…>, ..., xxxx) et les fichiers sous .keys/ ne comptent pas. Le secret n'est jamais affiché.
 //               Aucune issue : il faut retirer la ligne (et du commit local) ; sauf un fichier non commité non attribuable (--pas-a-moi).
 //   protege   : un fichier Wiki_* (hors Archives/, où le responsable des archives range des copies datées), sous Outils/Workshop/noyau/langue/ ou sous Outils/Workshop/TriCatalogue/
 //               ajouté, modifié, renommé ou supprimé : refusé sauf go de Steve. Sous Mecanismes/ ou Regles/REGLES-GROK-ENGINE.md : refusé sauf le responsable des archives
 //               ou go de Steve. Sources : Regles/DECISIONS.md, 15 et 20 nov. (Wiki_* en lecture seule ; seul le responsable des archives écrit dans Mecanismes/ et
-//               REGLES-GROK-ENGINE.md) ; accueil/LISEZMOI.md (ne pas toucher à noyau/langue/, Outils/Workshop/TriCatalogue/, aux Wiki_*).
+//               REGLES-GROK-ENGINE.md) ; accueil/README.md (ne pas toucher à noyau/langue/, Outils/Workshop/TriCatalogue/, aux Wiki_*).
 //   interdit  : un fichier ajouté (ou renommé) sous Tools/ ou Workshop/ à la racine (sans casse), ou sous Outils/<bot>/ (nom d'un bot de l'équipe, sans
 //               casse ni accents ; liste lue dans la table bots de taches.db, le registre de Genie). Sources : Regles/LEXIQUE.md (jamais
 //               de dossier Tools ni Workshop ; jamais Outils/<nom de bot>) ; Regles/DECISIONS.md, 20 nov. 18 h 21.

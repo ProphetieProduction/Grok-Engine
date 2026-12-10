@@ -1,6 +1,6 @@
 // Langue de l'interface (client commun du Workshop). Inclure EN PREMIER : <script src="/langue/langue.js"></script>
 // Le serveur place devant ce fichier window.LANGUE_DICTS (tous les <code>.json) et window.LANGUE_SERVEUR (le choix commun).
-// Anglais par défaut. Mode d'emploi : Outils/Workshop/LISEZMOI.md (section « Langue de l'interface »).
+// Anglais par défaut. Mode d'emploi : Outils/Workshop/README.md (section « Langue de l'interface »).
 //
 //   t('cle', { n: 3 })        texte dans la langue courante ({n} remplacé) ; repli : anglais, puis la clé elle-même
 //   Langue.code               'en', 'fr'…
