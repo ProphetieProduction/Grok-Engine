@@ -249,7 +249,7 @@ async function fraicheur(id) { // { perime, code, debut, proc } ; perime = false
 async function mettreAJour(id, o) {
   const f = await fraicheur(id);
   if (!f.perime) return { misAJour: false };
-  const ancien = f.proc.pid, raison = path.relative(N.ENGINE, f.code.fichier) + ' (' + new Date(f.code.ms).toLocaleTimeString('fr-CA') + ') > processus (' + new Date(f.proc.debutMs).toLocaleTimeString('fr-CA') + ')';
+  const ancien = f.proc.pid, raison = path.relative(N.ENGINE, f.code.fichier) + ' (' + new Date(f.code.ms).toLocaleTimeString('fr') + ') > processus (' + new Date(f.proc.debutMs).toLocaleTimeString('fr') + ')';
   const echec = m => { console.log('Outil à jour : ' + o.nom + ' : ' + m + ' ; ouvert tel quel.'); return { misAJour: false, avertissement: LT('majImpossible', { x: o.nom, m }) }; };
   if (!AJ.ligneDeLOutil(f.proc.nom, f.proc.ligne, o.dossier)) return echec('le pid ' + ancien + ' sur le port ' + o.port + " n'est pas « node serveur.js », laissé tranquille");
   // Arrêt propre d'abord (/api/quitter, route de tous les outils), sinon on tue ce pid seulement.
@@ -302,7 +302,7 @@ function relayer(req, res, id, chemin) {
   req.pipe(amont);
 }
 
-// ---------- Wishlist : 3 colonnes, depuis taches.db (mapping : voir wishlist() plus bas et LISEZMOI.md) ----------
+// ---------- Wishlist : 3 colonnes, depuis taches.db (mapping : voir wishlist() plus bas et README.md) ----------
 // Questions de l'observateur (auteur « Atelier », anciens noms d'auteur du réglage observateur encore reconnus) : jamais comptées dans l'état « en attente » d'un bot.
 const coupe = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 // État des registres : lu DIRECTEMENT dans les fichiers par l'observateur (observateur.js, mêmes lecteurs que la liste de tâches,
@@ -534,7 +534,7 @@ const PUB = {
 };
 // Instance d'essai : SEULEMENT par ACCUEIL_ESSAI=1, jamais déduite du port (la tâche planifiée donne WORKSHOP_PORT=48000 à la vraie instance).
 const ESSAI = process.env.ACCUEIL_ESSAI === '1';
-const jourTo = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' }); // AAAA-MM-JJ à Toronto
+const jourLocal = () => require('../noyau/heure.js').jourLocal(new Date()); // AAAA-MM-JJ à l'heure locale
 function lirePublies() {
   try { const o = JSON.parse(fs.readFileSync(PUB.fichier, 'utf8').replace(/^\uFEFF/, '')); return { format: 1, ids: o.ids || {}, jours: o.jours || {} }; }
   catch (e) { return { format: 1, ids: {}, jours: {} }; }
@@ -582,7 +582,7 @@ async function viderFenetre() {
   const lot = [...enAttente.values()];
   if (!lot.length) return;
   const replanifier = () => { if (!minuteriePub) minuteriePub = setTimeout(viderFenetre, PUB.fenetre); };
-  const jour = jourTo();
+  const jour = jourLocal();
   if ((publies.jours[jour] || 0) >= PUB.plafond) { console.log('Publication : plafond de ' + PUB.plafond + ' questions atteint pour ' + jour + ', ' + lot.length + ' conflit(s) en attente.'); return replanifier(); }
   let q;
   try { q = TB.questionBot(questionPour(lot)); } // l'Accueil l'inscrit lui-même dans la liste de tâches : plus de serveur au milieu

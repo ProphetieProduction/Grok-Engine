@@ -45,14 +45,9 @@ function decouper(md, opt) {
 // Le gabarit stocké remplace « \u0001<rang> » par « \u0001<id> » (fait par l'import).
 function gabaritAvecIds(gabarit, ids) { return gabarit.split('\n').map(l => (l[0] === MARQUE ? MARQUE + ids[+l.slice(1)] : l)).join('\n'); }
 
-// ---------- Dates (America/Toronto) ----------
+// ---------- Dates (heure locale, voir heure.js) ----------
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-function parties(d) {
-  const p = {};
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-    .formatToParts(d).forEach(x => { p[x.type] = x.value; });
-  return p;
-}
+const parties = require('./heure.js').parties;
 function dateCourte(iso) { // « 2026-11-21 15:02 » (même forme que l'ancien « jeté par Steve le » de la wishlist)
   const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}).*[+-]\d{2}:\d{2}$/.exec(String(iso || '')); // une heure déjà locale reste telle quelle
   if (m) return m[1] + ' ' + m[2] + ':' + m[3];

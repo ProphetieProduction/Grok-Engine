@@ -22,10 +22,7 @@ const motif = new RegExp('^(' + [].concat(EXCLUS.techniques, EXCLUS.securite).ma
 function estEssai(r) {
   return new RegExp('(^|/)' + require('../noyau/chemins.js').PROGRAMME_REL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/tmp-[^/]+').test(String(r || '').split(path.sep).join('/'));
 }
-const iso = d => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value]));
-  const off = -Math.round((new Date(d.toLocaleString('en-US', { timeZone: 'UTC' })) - new Date(d.toLocaleString('en-US', { timeZone: 'America/Toronto' }))) / 60000);
-  const s = off < 0 ? '-' : '+', a = Math.abs(off);
-  return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute + ':' + p.second + s + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); };
+const iso = require('../noyau/heure.js').isoLocal;
 
 function scanner(racine) {
   const dossiers = [], exclusTrouves = []; let fichiers = 0;

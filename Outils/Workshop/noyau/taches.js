@@ -747,7 +747,7 @@ function lignePasse(qui) {
   let L = [];
   try { L = passesVivantes()[b] || []; } catch (e) { return ''; }
   if (!L.length) return '';
-  const p = L[0], heure = new Date(p.bail).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' });
+  const p = L[0], heure = new Date(p.bail).toLocaleTimeString('fr', { hour: '2-digit', minute: '2-digit' });
   return 'PASSE EN COURS : ' + L.map(x => x.id + ' sur ' + x.tache).join(', ') + ' (bail jusqu\'à ' + heure + '). Si tu ES cette passe, continue ' +
     '(longue passe : taches.js bail ' + p.id + ' --qui ' + b + '). Si la liste t\'écrit que ton CLI a fini (« continue ta passe »), c\'est la tienne : continue-la et finis ou bloque. Sinon (autre session) : ne commence rien, ne committe rien, réponds « passe en cours ».';
 }
@@ -1832,7 +1832,7 @@ function insererValidation(db, d, opt) {
     if (dup) throw refus('demande déjà ouverte : ' + dup.id + ' (même bot, souhait et cible)');
   }
   let id = d.id ? txt(d.id, 40) : '';
-  if (!id) { // VAL-AAAAMMJJ-nnn (jour de la demande, heure de Toronto)
+  if (!id) { // VAL-AAAAMMJJ-nnn (jour de la demande, heure locale)
     const jour = quand.slice(0, 10).replace(/-/g, ''); let n = 0;
     for (const x of db.prepare("SELECT id FROM validations WHERE id LIKE ?").all('VAL-' + jour + '-%')) { const m = /^VAL-\d{8}-(\d+)$/.exec(x.id); if (m) n = Math.max(n, +m[1]); }
     id = 'VAL-' + jour + '-' + String(n + 1).padStart(3, '0');
