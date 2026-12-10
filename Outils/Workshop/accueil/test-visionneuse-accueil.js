@@ -1,6 +1,6 @@
 // L'Accueil sert la visionneuse (Steve, 23 nov. 2026) : node test-visionneuse-accueil.js
 // Instance d'essai sur un port libre (registres et base dans %TEMP%, rien dans les vraies données), puis fermée.
-// Lit de vrais fichiers de Grok_Engine en lecture seule (Outils/Workshop/LISEZMOI.md ; Assets/Tripo s'il est là).
+// Lit de vrais fichiers de Grok_Engine en lecture seule (Outils/Workshop/README.md ; Assets/Tripo s'il est là).
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -48,9 +48,9 @@ const q = (a, p) => '/api/visionneuse/' + a + '?' + new URLSearchParams(p);
     assert.ok(/li\.fichier\[data-chemin\]/.test(js) && js.includes('ouvrirVisionneuse('), "l'arborescence n'ouvre pas les fichiers");
     cas("la page de l'Accueil charge la visionneuse (client, css, model-viewer, three.js locaux) et l'arborescence ouvre les fichiers");
 
-    r = await get(port, q('info', { chemin: 'Outils/Workshop/LISEZMOI.md' }));
+    r = await get(port, q('info', { chemin: 'Outils/Workshop/README.md' }));
     assert.strictEqual(r.code, 200); assert.strictEqual(r.j.sorte, 'texte');
-    r = await get(port, q('fichier', { chemin: 'Outils/Workshop/LISEZMOI.md' }), { Range: 'bytes=0-99' });
+    r = await get(port, q('fichier', { chemin: 'Outils/Workshop/README.md' }), { Range: 'bytes=0-99' });
     assert.strictEqual(r.code, 206); assert.strictEqual(r.buf.length, 100); assert.strictEqual(r.h['content-type'], 'text/plain; charset=utf-8');
     cas('un vrai texte de Grok_Engine : info, puis lecture avec Range');
 

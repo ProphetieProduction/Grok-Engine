@@ -262,7 +262,7 @@ fs.writeFileSync(fVoix, [
   '- Mira: basse, calme, chaleureuse. Pic Ursa.',
   '- Owner: neutre, calme, posé. Pic Rex (asset).',
   '- Rex (Pawn): grave, irlandais. Pas de pic: synthé. Collision de nom: l asset Rex est l Owner, pas le pawn. Ne pas coller l asset Owner sur le pawn.',
-  '- Stan: un peu nasillarde, accent canadien. Pic Perseus.',
+  '- Stan: un peu nasillarde, accent écossais. Pic Perseus.',
   '',
   '2. Lecture locale: le synthé lit avec la baseline du perso.',
   '',

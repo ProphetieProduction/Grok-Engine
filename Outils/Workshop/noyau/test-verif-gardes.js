@@ -21,7 +21,7 @@ let nd = 0;
 function depot(avant) {
   const d = path.join(DIR, 'd' + (++nd)); fs.mkdirSync(d);
   git(d, 'init', '-q');
-  ecrire(d, 'LISEZMOI.md', 'départ\n');
+  ecrire(d, 'README.md', 'départ\n');
   for (const [p, t] of Object.entries(avant || {})) ecrire(d, p, t);
   for (const f of execFileSync('git', ['-C', d, 'ls-files', '-o', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean)) fs.utimesSync(path.join(d, f), AVANT, AVANT);
   git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'avant la passe', { date: AVANT });

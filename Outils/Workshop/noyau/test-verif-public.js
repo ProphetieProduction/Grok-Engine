@@ -11,7 +11,7 @@ const { spawnSync } = require('child_process');
 // Config d'essai (jamais celle de l'installation) : le programme seul n'a aucune liste de lieux ni de noms ; la config d'essai en donne une.
 const CFG = fs.mkdtempSync(path.join(os.tmpdir(), 'verif-public-cfg-'));
 const cfgEcrire = o => fs.writeFileSync(path.join(CFG, 'workshop.json'), JSON.stringify(o));
-cfgEcrire({ 'verif-public': { lieux: ['quebec(?:ois|oise|oises)?', 'canada', 'canadiens?', 'canadiennes?', 'canadians?', 'montreal', 'francais', 'francaise', 'francaises', 'french', 'francophones?'], noms: [] } });
+cfgEcrire({ 'verif-public': { lieux: ['zelandie', 'zelandais(?:e|es)?', 'zelandians?', 'brumeville', 'zelandophones?'], noms: [] } });
 process.env.WORKSHOP_CONFIG = path.join(CFG, 'workshop.json');
 const V = require('./verif-public.js');
 function dansConfig(cfg, code) { const f = path.join(CFG, 'c-' + Math.random().toString(36).slice(2) + '.json'); fs.writeFileSync(f, JSON.stringify(cfg));
@@ -53,23 +53,23 @@ cas('c) clé ou jeton : les motifs de verif-gardes.js (même fonction), jamais r
 cas('c) clé ou jeton : un gabarit ou une mention du mot « clé » passent', () => {
   for (const l of ['Ta clé API : xa' + 'i-<ta-clé>', 'Pas de jeton dans ce post.', 'Lien : https://discord' + '.com/api/web' + 'hooks/<id>/<jeton>']) assert.deepStrictEqual(regles(l), [], l);
 });
-cas('d) lieu et langue : Québec, Quebec, Québécois, Canada, canadien, Canadian, Montréal, français, French, francophone, sans casse ni accents', () => {
-  for (const l of ['Fait au Québec', 'Made in Quebec', 'un studio QUÉBÉCOIS', 'Canada', 'un dev canadien', 'Canadian indie', 'à Montreal', 'Jeu en français',
-    'French dev', 'équipe francophone']) assert.deepStrictEqual(regles(l), ['lieu'], l);
-  assert.match(V.verifierTexte('Fait à Montréal.', null)[0].detail, /sauf demande explicite/);
-  assert.strictEqual(V.verifierTexte('Fait à Montréal.', null)[0].extrait, 'Fait à Montréal.', 'l\'extrait garde les accents de l\'original');
+cas('d) lieu et langue (pays inventé) : Zélandie, Zelandie, zélandais, Zelandian, Brumeville, zélandophone, sans casse ni accents', () => {
+  for (const l of ['Fait en Zélandie', 'Made in Zelandie', 'un studio ZÉLANDAIS', 'Zélandie', 'un dev zélandaise', 'Zelandian indie', 'à Brumeville', 'Jeu en zélandais',
+    'Zelandian dev', 'équipe zélandophone']) assert.deepStrictEqual(regles(l), ['lieu'], l);
+  assert.match(V.verifierTexte('Fait à Brumeville.', null)[0].detail, /sauf demande explicite/);
+  assert.strictEqual(V.verifierTexte('Fait à Brumeville.', null)[0].extrait, 'Fait à Brumeville.', 'l\'extrait garde les accents de l\'original');
 });
-cas('d) lieu et langue : des mots voisins passent (France, Franck, canadair, Frenchie : mots entiers seulement)', () => {
-  for (const l of ['Un jeu sur la France médiévale ?', 'Franck le forgeron', 'Les canadairs volent', 'Le chef québ', 'Frenchie']) assert.deepStrictEqual(regles(l), [], l);
+cas('d) lieu et langue : des mots voisins passent (Zélande, Zélandro, zélandair, Zélandiette : mots entiers seulement)', () => {
+  for (const l of ['Un jeu sur la Zélande médiévale ?', 'Zélandro le forgeron', 'Les zélandairs volent', 'Le chef zélan', 'Zélandiette']) assert.deepStrictEqual(regles(l), [], l);
 });
 cas('défaut neutre : sans config, aucune liste de lieux ni de noms ; les motifs génériques (montants, offres, clés) restent', () => {
-  const code = "const V = require('./verif-public.js'); console.log(JSON.stringify({ termes: V.TERMES, quebec: V.verifierTexte('Fait au Québec, en français.', null).map(t => t.regle), montant: V.verifierTexte('Prix : 5 $', null).map(t => t.regle), liste: V.lireInterdits(" + JSON.stringify(SANS) + ") }));";
+  const code = "const V = require('./verif-public.js'); console.log(JSON.stringify({ termes: V.TERMES, zelandie: V.verifierTexte('Fait en Zélandie, en zélandais.', null).map(t => t.regle), montant: V.verifierTexte('Prix : 5 $', null).map(t => t.regle), liste: V.lireInterdits(" + JSON.stringify(SANS) + ") }));";
   const r = JSON.parse(dansConfig({}, code));
-  assert.deepStrictEqual(r.termes, { lieux: [], noms: [] }); assert.deepStrictEqual(r.quebec, []); assert.deepStrictEqual(r.montant, ['montant']); assert.strictEqual(r.liste, null);
+  assert.deepStrictEqual(r.termes, { lieux: [], noms: [] }); assert.deepStrictEqual(r.zelandie, []); assert.deepStrictEqual(r.montant, ['montant']); assert.strictEqual(r.liste, null);
 });
 cas('config : les termes « lieux » et « noms » de la config sont cherchés (mots entiers, sans casse ni accents)', () => {
-  const code = "const V = require('./verif-public.js'); console.log(JSON.stringify(V.verifierTexte('Fait au Québec. Merci Zorbaline.', V.lireInterdits(" + JSON.stringify(SANS) + ")).map(t => t.regle)));";
-  assert.deepStrictEqual(JSON.parse(dansConfig({ 'verif-public': { lieux: ['quebec'], noms: ['zorbaline'] } }, code)), ['lieu', 'nom']);
+  const code = "const V = require('./verif-public.js'); console.log(JSON.stringify(V.verifierTexte('Fait en Zélandie. Merci Zorbaline.', V.lireInterdits(" + JSON.stringify(SANS) + ")).map(t => t.regle)));";
+  assert.deepStrictEqual(JSON.parse(dansConfig({ 'verif-public': { lieux: ['zelandie'], noms: ['zorbaline'] } }, code)), ['lieu', 'nom']);
 });
 cas('e) liste locale : chaque entrée cherchée sans casse ni accents, mot entier ; le commentaire et les lignes vides ignorés', () => {
   const I = V.lireInterdits(AVEC); assert.strictEqual(I.length, 2);
@@ -90,7 +90,7 @@ cas('e) liste locale absente : dit « noms de personnes non vérifiés », n\'é
 });
 cas('dossier : lit les .md et .txt (sous-dossiers compris, pas les dossiers cachés ni les autres extensions) ; numéros de ligne justes', () => {
   const D = path.join(DIR, 'brouillons'); fs.mkdirSync(path.join(D, 'sous'), { recursive: true }); fs.mkdirSync(path.join(D, '.cache'));
-  fs.writeFileSync(path.join(D, 'post.md'), '# Post\n\nNotre jeu à 5 $ !\n'); fs.writeFileSync(path.join(D, 'sous', 'page.txt'), 'Studio au Canada.\n');
+  fs.writeFileSync(path.join(D, 'post.md'), '# Post\n\nNotre jeu à 5 $ !\n'); fs.writeFileSync(path.join(D, 'sous', 'page.txt'), 'Studio en Zélandie.\n');
   fs.writeFileSync(path.join(D, 'note.json'), '{"prix": "5 $"}\n'); fs.writeFileSync(path.join(D, '.cache', 'x.md'), 'coupon\n');
   const r = V.verifier([D], { racine: SANS });
   assert.strictEqual(r.fichiers, 2); assert.deepStrictEqual(r.trouvailles.map(t => path.basename(t.fichier) + ':' + t.ligne + ':' + t.regle), ['post.md:3:montant', 'page.txt:1:lieu']);
@@ -101,9 +101,9 @@ cas('ligne de commande : code 0 sans trouvaille, 2 sans cible, option inconnue o
   assert.strictEqual(run(['--racine', SANS, f]).status, 0);
   assert.strictEqual(run([]).status, 2); assert.strictEqual(run(['--bidon', f]).status, 2); assert.strictEqual(run([path.join(DIR, 'absent.md')]).status, 2);
 });
-cas('textes du programme sans trouvaille avec le défaut neutre : LISEZMOI.md, ARCHITECTURE.md, TriCatalogue/LISEZMOI.md (ils partent avec le programme)', () => {
+cas('textes du programme sans trouvaille avec le défaut neutre : README.md, ARCHITECTURE.md, TriCatalogue/README.md (ils partent avec le programme)', () => {
   const W = path.join(__dirname, '..'); const f = path.join(CFG, 'vide.json'); fs.writeFileSync(f, '{}');
-  const r = spawnSync(process.execPath, [path.join(__dirname, 'verif-public.js'), '--racine', SANS, '--json', path.join(W, 'LISEZMOI.md'), path.join(W, 'ARCHITECTURE.md'), path.join(W, 'TriCatalogue', 'LISEZMOI.md')],
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'verif-public.js'), '--racine', SANS, '--json', path.join(W, 'README.md'), path.join(W, 'ARCHITECTURE.md'), path.join(W, 'TriCatalogue', 'README.md')],
     { encoding: 'utf8', env: Object.assign({}, process.env, { WORKSHOP_CONFIG: f }) });
   const j = JSON.parse(r.stdout); assert.strictEqual(j.fichiers, 3); assert.deepStrictEqual(j.trouvailles, []); assert.strictEqual(r.status, 0);
 });
